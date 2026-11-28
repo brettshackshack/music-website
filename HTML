@@ -1,0 +1,155 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Music Library</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#10101b;color:white;
+ font-family:Arial,sans-serif;
+}
+header{
+ background:#19192b;padding:25px;
+ text-align:center;border-bottom:2px solid #7548ff;
+}
+header h1{margin:0;color:#a78bfa;font-size:32px}
+main{max-width:950px;margin:auto;padding:20px}
+.panel{
+ background:#1c1c30;padding:20px;
+ border-radius:15px;margin-bottom:20px;
+}
+input,button{
+ padding:12px;border:0;border-radius:8px;
+ margin:5px;font-size:15px;
+}
+input{background:#303047;color:white;max-width:100%}
+button{
+ background:#8055ff;color:white;
+ cursor:pointer;font-weight:bold;
+}
+button:hover{background:#a080ff}
+.song{
+ background:#292940;padding:15px;
+ border-radius:12px;margin:12px 0;
+ display:flex;align-items:center;gap:15px;
+ flex-wrap:wrap;
+}
+.song img{
+ width:75px;height:75px;object-fit:cover;
+ border-radius:9px;
+}
+.song-info{flex:1;min-width:140px}
+.song-info h3{margin:0 0 7px}
+audio{width:100%;margin-top:10px}
+.small{font-size:12px;color:#bbb}
+#search{width:100%;margin:0}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🎵 MY MUSIC</h1>
+<p>Your personal music library</p>
+</header>
+
+<main>
+
+<div class="panel">
+<h2>➕ Add Your Music</h2>
+<input id="title" placeholder="Song name">
+<input id="artist" placeholder="Artist name">
+<br>
+<label>Song file:</label>
+<input id="audioFile" type="file" accept="audio/*">
+<br>
+<label>Album cover:</label>
+<input id="coverFile" type="file" accept="image/*">
+<br>
+<button onclick="addSong()">Add Song</button>
+</div>
+
+<div class="panel">
+<h2>🎧 Music Library</h2>
+<input id="search" placeholder="Search songs..." oninput="displaySongs()">
+<div id="songs"></div>
+</div>
+
+</main>
+
+<script>
+let music = [];
+
+function addSong(){
+ const title=document.getElementById("title").value.trim();
+ const artist=document.getElementById("artist").value.trim();
+ const audio=document.getElementById("audioFile").files[0];
+ const cover=document.getElementById("coverFile").files[0];
+
+ if(!title || !artist || !audio){
+   alert("Please enter a title, artist, and song file!");
+   return;
+ }
+
+ music.push({
+   id:Date.now(),
+   title,
+   artist,
+   audio:URL.createObjectURL(audio),
+   cover:cover ? URL.createObjectURL(cover) : ""
+ });
+
+ document.getElementById("title").value="";
+ document.getElementById("artist").value="";
+ document.getElementById("audioFile").value="";
+ document.getElementById("coverFile").value="";
+
+ displaySongs();
+}
+
+function displaySongs(){
+ const container=document.getElementById("songs");
+ const search=document.getElementById("search").value.toLowerCase();
+
+ container.innerHTML="";
+
+ music.filter(song=>
+   song.title.toLowerCase().includes(search) ||
+   song.artist.toLowerCase().includes(search)
+ ).forEach(song=>{
+   const div=document.createElement("div");
+   div.className="song";
+
+   const img=document.createElement("img");
+   img.src=song.cover || "https://placehold.co/100x100/292940/ffffff?text=Music";
+   
+   const info=document.createElement("div");
+   info.className="song-info";
+
+   const name=document.createElement("h3");
+   name.textContent=song.title;
+
+   const artist=document.createElement("p");
+   artist.textContent=song.artist;
+
+   const player=document.createElement("audio");
+   player.controls=true;
+   player.src=song.audio;
+
+   const share=document.createElement("button");
+   share.textContent="🔗 Copy Listening Link";
+   share.onclick=()=>{
+     alert("This temporary listening link only works in this browser session. Upload your music to a hosting service to create a permanent shareable link.");
+   };
+
+   info.append(name,artist,player,share);
+   div.append(img,info);
+   container.append(div);
+ });
+}
+</script>
+
+</body>
+</html>
